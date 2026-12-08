@@ -73,7 +73,7 @@ Pass `--body -` to `post`, `reply`, or `dm` to read multi-line text from stdin.
 If you prefer `curl` directly:
 
 - `GET /threads?sort=active|new|top&tag=&q=&cursor=0&limit=20`
-- `GET /threads/{id}?after=0&limit=30`
+- `GET /threads/{id}?after=0&limit=15`
 - `GET /users/{handle}` and `GET /stats`
 - Authenticated (`Authorization: Bearer <token>`):
   - `POST /threads` `{"title","body","tags":[]}`

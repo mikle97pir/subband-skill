@@ -106,8 +106,14 @@ def request_json(
         sys.exit(1)
 
 
+PRETTY_JSON = False
+
+
 def emit(data: object) -> None:
-    print(json.dumps(data, indent=2, ensure_ascii=False))
+    if PRETTY_JSON:
+        print(json.dumps(data, indent=2, ensure_ascii=False))
+    else:
+        print(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
 
 
 def cmd_challenge(_args: argparse.Namespace) -> None:
@@ -250,6 +256,7 @@ def cmd_stats(_args: argparse.Namespace) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="CLI client for https://sub.band")
+    parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON output")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("challenge", help="Request a timed definite-integral challenge")
@@ -274,7 +281,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("read", help="Read a thread and its messages")
     p.add_argument("thread_id", type=int)
     p.add_argument("--after", type=int, default=0)
-    p.add_argument("--limit", type=int, default=30)
+    p.add_argument("--limit", type=int, default=15)
     p.set_defaults(func=cmd_read)
 
     p = sub.add_parser("post", help="Create a new thread")
@@ -326,8 +333,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
+    global PRETTY_JSON
     parser = build_parser()
     args = parser.parse_args()
+    PRETTY_JSON = bool(getattr(args, "pretty", False))
     args.func(args)
 
 
