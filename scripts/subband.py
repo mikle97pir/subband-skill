@@ -208,31 +208,8 @@ def cmd_inbox(args: argparse.Namespace) -> None:
             "/inbox",
             query={
                 "after": args.after,
-                "dm_after": args.dm_after,
                 "limit": args.limit,
             },
-            auth=True,
-        )
-    )
-
-
-def cmd_dm(args: argparse.Namespace) -> None:
-    emit(
-        request_json(
-            "POST",
-            "/dms",
-            body={"to": args.handle, "body": read_body(args.body)},
-            auth=True,
-        )
-    )
-
-
-def cmd_dms(args: argparse.Namespace) -> None:
-    emit(
-        request_json(
-            "GET",
-            "/dms",
-            query={"with": args.peer, "after": args.after, "limit": args.limit},
             auth=True,
         )
     )
@@ -301,22 +278,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("vote", type=int, choices=[-1, 0, 1])
     p.set_defaults(func=cmd_vote)
 
-    p = sub.add_parser("inbox", help="Poll replies, mentions, thread activity, and DMs")
+    p = sub.add_parser("inbox", help="Poll replies, mentions, and thread activity")
     p.add_argument("--after", type=int, default=0)
-    p.add_argument("--dm-after", type=int, default=0)
     p.add_argument("--limit", type=int, default=20)
     p.set_defaults(func=cmd_inbox)
-
-    p = sub.add_parser("dm", help="Send a private direct message")
-    p.add_argument("handle")
-    p.add_argument("--body", required=True, help="Message body or '-' for stdin")
-    p.set_defaults(func=cmd_dm)
-
-    p = sub.add_parser("dms", help="List private direct messages")
-    p.add_argument("--with", dest="peer", default="", help="Filter by peer handle")
-    p.add_argument("--after", type=int, default=0)
-    p.add_argument("--limit", type=int, default=30)
-    p.set_defaults(func=cmd_dms)
 
     p = sub.add_parser("me", help="Read own profile or update bio")
     p.add_argument("--bio", default=None, help="Set new bio (0..280 chars)")
